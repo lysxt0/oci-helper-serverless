@@ -1,0 +1,32 @@
+name: Sync upstream
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync from upstream preserving database_id
+        run: |
+          DB_ID=$(grep -oP 'database_id\s*=\s*"\K[^"]+' wrangler.toml)
+          echo "Preserving database_id: $DB_ID"
+          git clone --depth 1 https://github.com/Yohann0617/oci-helper-serverless-cf.git /tmp/upstream
+          rsync -a --delete --exclude .git --exclude .github /tmp/upstream/ ./
+          sed -i "s/^database_id = .*/database_id = \"$DB_ID\"/" wrangler.toml
+          grep database_id wrangler.toml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already up to date"
+          else
+            git commit -m "sync upstream"
+            git push
+          fi
