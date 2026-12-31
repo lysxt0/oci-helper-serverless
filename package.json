@@ -1,5 +1,5 @@
 {
-  "name": "oci-helper-serverless",
+  "name": "oci-helper-serverless-deploy",
   "private": true,
   "version": "1.0.0",
   "description": "OCI Helper Serverless - 一键部署到 Cloudflare",
